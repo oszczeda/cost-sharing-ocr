@@ -132,28 +132,33 @@ export default function OcrScanButton({ onResult, onError }: Props) {
     }
   };
 
+  const handlePress = () => {
+    Alert.alert("Skanuj paragon", "Wybierz źródło zdjęcia", [
+      { text: "Kamera", onPress: openCamera },
+      { text: "Galeria", onPress: pickFromGallery },
+      { text: "Anuluj", style: "cancel" },
+    ]);
+  };
+
   return (
     <>
-
       <Pressable
         style={({ pressed }) => [
           styles.button,
-          { flexDirection: "row", gap: 8 },
           pressed && styles.buttonPressed,
         ]}
         onPress={handlePress}
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator accessibilityLabel="Odczytywanie paragonu" color="#6200ea" />
+          <ActivityIndicator accessibilityLabel="Odczytywanie paragonu" color="#fff" />
         ) : (
           <>
             <Text style={{ fontSize: 18 }}>📷</Text>
             <Text style={styles.buttonText}>Skanuj lub wybierz z galerii</Text>
-
           </>
         )}
-      </View>
+      </Pressable>
 
       <Modal
         visible={showCamera}
@@ -178,21 +183,16 @@ export default function OcrScanButton({ onResult, onError }: Props) {
 }
 
 const styles = StyleSheet.create({
-  buttonRow: {
-    alignSelf: "stretch",
-    flexDirection: "row",
-    justifyContent: "center",
-    minHeight: 48,
-    gap: 8,
-  },
   button: {
-    flex: 1,
     backgroundColor: "#6200ea",
     paddingVertical: 14,
-    paddingHorizontal: 8,
+    paddingHorizontal: 16,
     borderRadius: 12,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 8,
+    width: "100%",
   },
   buttonPressed: {
     opacity: 0.75,
@@ -201,7 +201,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
+    flexShrink: 1,
   },
   cameraContainer: {
     flex: 1,
