@@ -2,13 +2,14 @@ import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type GroupItem = {
   id: string;
@@ -61,15 +62,15 @@ export default function InviteCodeScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
+      <SafeAreaView style={styles.center}>
         <ActivityIndicator size="large" color="#f57c00" />
         <Text style={{ marginTop: 12 }}>Ładowanie Twoich grup...</Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>📢 Kody Twoich grup</Text>
       <Text style={styles.subtitle}>
         Podaj ten kod znajomemu, aby mógł dołączyć do grupy:
@@ -98,7 +99,7 @@ export default function InviteCodeScreen() {
       <Pressable style={styles.backButton} onPress={() => router.back()}>
         <Text style={styles.backButtonText}>Wróć</Text>
       </Pressable>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -108,7 +109,6 @@ const styles = StyleSheet.create({
     padding: 24,
     backgroundColor: "#fff",
     alignItems: "center",
-    paddingTop: 60,
     gap: 16,
   },
   center: {
