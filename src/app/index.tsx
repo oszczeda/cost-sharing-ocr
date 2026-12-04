@@ -1,3 +1,4 @@
+import AssignAmountButton from "@/components/AssignAmountButton";
 import CreateGroupButton from "@/components/CreateGroupButton";
 import InviteCodeButton from "@/components/InviteCodeButton";
 import JoinGroupButton from "@/components/JoinGroupButton";
@@ -5,16 +6,16 @@ import LoadingScreen from "@/components/LoadingScreen";
 import ManageGroupsButton from "@/components/ManageGroupsButton";
 import NicknameForm from "@/components/NicknameForm";
 import OcrScanButton, { OcrResult } from "@/components/OCR-ScanButton";
+import { setReceiptAmount, useReceiptDraft } from "@/hooks/use-receipt-amount";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { parseModeC_Keywords } from "@/utils/parseReceiptAmount";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-
 export default function HomeScreen() {
   const { loading, userId, nickname, saveNickname } = useUserProfile();
 
   const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
-  const [receiptAmount, setReceiptAmount] = useState("");
+  const { amount: receiptAmount } = useReceiptDraft();
   const [error, setError] = useState<string | null>(null);
   const handleOcrResult = (result: OcrResult) => {
     const parsed = parseModeC_Keywords(result.rawText);
@@ -57,6 +58,7 @@ export default function HomeScreen() {
         onResult={handleOcrResult}
         onError={(err: Error) => setError(err.message)}
       />
+      <AssignAmountButton />
       <CreateGroupButton />
       <JoinGroupButton />
       <InviteCodeButton />
