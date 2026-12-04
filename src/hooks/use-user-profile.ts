@@ -8,48 +8,46 @@ export function useUserProfile() {
   const [nickname, setNickname] = useState<string>("");
 
   useEffect(() => {
-    initializeUser();
+    const initializeUser = async () => {
+      try {
+        let {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!session) {
+          const { data, error } = await supabase.auth.signInAnonymously();
+          if (error) throw error;
+          session = data.session;
+        }
+
+        if (!session?.user) {
+          throw new Error("Nie udało się pobrać tożsamości użytkownika.");
+        }
+
+        const currentUserId = session.user.id;
+        setUserId(currentUserId);
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("nickname")
+          .eq("id", currentUserId)
+          .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (profile?.nickname) {
+          setNickname(profile.nickname);
+        }
+      } catch (err: any) {
+        console.error("Błąd autoryzacji:", err);
+        Alert.alert("Błąd profilu", err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void initializeUser();
   }, []);
-
-  const initializeUser = async () => {
-    try {
-      setLoading(true);
-
-      let {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        const { data, error } = await supabase.auth.signInAnonymously();
-        if (error) throw error;
-        session = data.session;
-      }
-
-      if (!session?.user) {
-        throw new Error("Nie udało się pobrać tożsamości użytkownika.");
-      }
-
-      const currentUserId = session.user.id;
-      setUserId(currentUserId);
-
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("nickname")
-        .eq("id", currentUserId)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      if (profile?.nickname) {
-        setNickname(profile.nickname);
-      }
-    } catch (err: any) {
-      console.error("Błąd autoryzacji:", err);
-      Alert.alert("Błąd profilu", err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const saveNickname = async (newNickname: string) => {
     const trimmed = newNickname.trim();

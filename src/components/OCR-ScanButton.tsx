@@ -67,10 +67,10 @@ async function runOcr(base64: string): Promise<OcrResult> {
     response0?.fullTextAnnotation?.pages
       ?.flatMap((p: any) => p.blocks)
       ?.map((b: any) =>
-          b.paragraphs
-            ?.flatMap((par: any) => par.words)
-            ?.map((w: any) => w.symbols?.map((s: any) => s.text).join(""))
-            ?.join(" ") ?? ""
+        b.paragraphs
+          ?.flatMap((par: any) => par.words)
+          ?.map((w: any) => w.symbols?.map((s: any) => s.text).join(""))
+          ?.join(" ") ?? ""
       ) ?? [];
 
   return { rawText, blocks, rawResponse: json };
@@ -84,7 +84,11 @@ export default function OcrScanButton({ onResult, onError }: Props) {
 
   const handleError = (err: unknown) => {
     const error = err instanceof Error ? err : new Error(String(err));
-    onError ? onError(error) : Alert.alert("Błąd OCR", error.message);
+    if (onError) {
+      onError(error);
+    } else {
+      Alert.alert("Błąd OCR", error.message);
+    }
   };
 
   const pickFromGallery = async () => {

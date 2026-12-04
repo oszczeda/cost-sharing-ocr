@@ -22,43 +22,41 @@ export default function InviteCodeScreen() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchMyGroups();
+    const fetchMyGroups = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!user) return;
+
+        const { data, error } = await supabase
+          .from("group_members")
+          .select(`
+            group:groups (
+              id,
+              name,
+              invite_code
+            )
+          `)
+          .eq("user_id", user.id);
+
+        if (error) throw error;
+
+        const formattedGroups: GroupItem[] = (data || [])
+          .map((item: any) => item.group)
+          .filter(Boolean);
+
+        setGroups(formattedGroups);
+      } catch (err) {
+        console.error("Błąd pobierania grup:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void fetchMyGroups();
   }, []);
-
-  const fetchMyGroups = async () => {
-    try {
-      setLoading(true);
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      const { data, error } = await supabase
-        .from("group_members")
-        .select(`
-          group:groups (
-            id,
-            name,
-            invite_code
-          )
-        `)
-        .eq("user_id", user.id);
-
-      if (error) throw error;
-
-      const formattedGroups: GroupItem[] = (data || [])
-        .map((item: any) => item.group)
-        .filter(Boolean);
-
-      setGroups(formattedGroups);
-    } catch (err: any) {
-      console.error("Błąd pobierania grup:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading) {
     return (
