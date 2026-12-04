@@ -144,27 +144,31 @@ export default function OcrScanButton({ onResult, onError }: Props) {
     }
   };
 
-  const handlePress = () => {
-    Alert.alert("Skanuj paragon", "Wybierz źródło zdjęcia", [
-      { text: "Kamera", onPress: openCamera },
-      { text: "Galeria", onPress: pickFromGallery },
-      { text: "Anuluj", style: "cancel" },
-    ]);
-  };
-
   return (
     <>
-      <Pressable
-        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={handlePress}
-        disabled={loading}
-      >
+      <View style={styles.buttonRow}>
         {loading ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator accessibilityLabel="Odczytywanie paragonu" color="#6200ea" />
         ) : (
-          <Text style={styles.buttonText}>📷 Skanuj paragon</Text>
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Skanuj paragon"
+              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+              onPress={openCamera}
+            >
+              <Text style={styles.buttonText}>📷 Skanuj paragon</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+              onPress={pickFromGallery}
+            >
+              <Text style={styles.buttonText}>Wczytaj z galerii</Text>
+            </Pressable>
+          </>
         )}
-      </Pressable>
+      </View>
 
       <Modal
         visible={showCamera}
@@ -189,19 +193,27 @@ export default function OcrScanButton({ onResult, onError }: Props) {
 }
 
 const styles = StyleSheet.create({
+  buttonRow: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    justifyContent: "center",
+    minHeight: 48,
+    gap: 8,
+  },
   button: {
+    flex: 1,
     backgroundColor: "#6200ea",
     paddingVertical: 14,
-    paddingHorizontal: 28,
+    paddingHorizontal: 8,
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    minWidth: 180,
   },
   buttonPressed: {
     opacity: 0.75,
   },
   buttonText: {
+    textAlign: "center",
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
