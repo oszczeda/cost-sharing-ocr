@@ -2,6 +2,7 @@ import CreateGroupButton from "@/components/CreateGroupButton";
 import InviteCodeButton from "@/components/InviteCodeButton";
 import JoinGroupButton from "@/components/JoinGroupButton";
 import LoadingScreen from "@/components/LoadingScreen";
+import ManageGroupsButton from "@/components/ManageGroupsButton";
 import NicknameForm from "@/components/NicknameForm";
 import OcrScanButton, { OcrResult } from "@/components/OCR-ScanButton";
 import { useUserProfile } from "@/hooks/use-user-profile";
@@ -59,6 +60,7 @@ export default function HomeScreen() {
       <CreateGroupButton />
       <JoinGroupButton />
       <InviteCodeButton />
+      <ManageGroupsButton />
 
       {error && (
         <View style={styles.errorBox}>
