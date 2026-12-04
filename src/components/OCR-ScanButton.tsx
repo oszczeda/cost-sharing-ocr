@@ -1,3 +1,4 @@
+import { supabase } from "@/lib/supabase";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { useRef, useState } from "react";
@@ -11,13 +12,11 @@ import {
   View,
 } from "react-native";
 
-const GOOGLE_CLOUD_VISION_API_KEY = process.env.EXPO_PUBLIC_VISION_API_KEY ?? "";
-const VISION_API_URL = `https://vision.googleapis.com/v1/images:annotate?key=${GOOGLE_CLOUD_VISION_API_KEY}`;
-
 export type OcrResult = {
   rawText: string;
   blocks: string[];
   rawResponse: object;
+  imageBase64: string;
 };
 
 type Props = {
@@ -26,33 +25,21 @@ type Props = {
 };
 
 async function runOcr(base64: string): Promise<OcrResult> {
-  const body = {
-    requests: [
-      {
-        image: { content: base64 },
-        features: [{ type: "DOCUMENT_TEXT_DETECTION", maxResults: 1 }],
-      },
-    ],
-  };
-
-  const response = await fetch(VISION_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+  const { data: json, error } = await supabase.functions.invoke("ocr-vision", {
+    body: { base64 },
   });
 
-  const json = await response.json();
+  if (error) {
+    throw new Error(`Edge Function error: ${error.message}`);
+  }
 
-  console.log("HTTP status:", response.status);
-  console.log("RAW RESPONSE:", JSON.stringify(json, null, 2));
-
-  if (!response.ok) {
+  if (json?.error) {
     throw new Error(
-      `Vision API error ${response.status}: ${json.error?.message ?? "unknown"}`
+      typeof json.error === "string" ? json.error : json.error.message ?? "Błąd OCR"
     );
   }
 
-  const response0 = json.responses?.[0];
+  const response0 = json?.responses?.[0];
 
   if (response0?.error) {
     throw new Error(`Vision API error: ${response0.error.message}`);
@@ -66,14 +53,15 @@ async function runOcr(base64: string): Promise<OcrResult> {
   const blocks: string[] =
     response0?.fullTextAnnotation?.pages
       ?.flatMap((p: any) => p.blocks)
-      ?.map((b: any) =>
-        b.paragraphs
-          ?.flatMap((par: any) => par.words)
-          ?.map((w: any) => w.symbols?.map((s: any) => s.text).join(""))
-          ?.join(" ") ?? ""
+      ?.map(
+        (b: any) =>
+          b.paragraphs
+            ?.flatMap((par: any) => par.words)
+            ?.map((w: any) => w.symbols?.map((s: any) => s.text).join(""))
+            ?.join(" ") ?? ""
       ) ?? [];
 
-  return { rawText, blocks, rawResponse: json };
+  return { rawText, blocks, rawResponse: json, imageBase64: base64 };
 }
 
 export default function OcrScanButton({ onResult, onError }: Props) {
@@ -155,14 +143,21 @@ export default function OcrScanButton({ onResult, onError }: Props) {
   return (
     <>
       <Pressable
-        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        style={({ pressed }) => [
+          styles.button,
+          { flexDirection: "row", gap: 8 },
+          pressed && styles.buttonPressed,
+        ]}
         onPress={handlePress}
         disabled={loading}
       >
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>📷 Skanuj paragon</Text>
+          <>
+            <Text style={{ fontSize: 18 }}>📷</Text>
+            <Text style={styles.buttonText}>Skanuj lub wybierz z galerii</Text>
+          </>
         )}
       </Pressable>
 
