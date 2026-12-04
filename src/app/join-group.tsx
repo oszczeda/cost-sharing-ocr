@@ -2,14 +2,17 @@ import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function JoinGroupScreen() {
   const [inviteCode, setInviteCode] = useState("");
@@ -68,10 +71,7 @@ export default function JoinGroupScreen() {
       if (joinError) throw joinError;
 
       Alert.alert("Sukces! 🎉", `Dołączono do grupy "${group.name}"!`, [
-        {
-          text: "OK",
-          onPress: () => router.back(),
-        },
+        { text: "OK", onPress: () => router.back() },
       ]);
     } catch (err: any) {
       console.error("Błąd dołączania do grupy:", err);
@@ -82,53 +82,60 @@ export default function JoinGroupScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>🔗 Dołącz do grupy</Text>
-      <Text style={styles.subtitle}>
-        Wpisz 8-znakowy kod zaproszenia, który otrzymałeś od znajomego:
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="np. X9K2PL8Q"
-        value={inviteCode}
-        onChangeText={setInviteCode}
-        autoCapitalize="characters"
-        maxLength={8}
-      />
-
-      <Pressable
-        style={({ pressed }) => [styles.joinButton, pressed && styles.buttonPressed]}
-        onPress={handleJoinGroup}
-        disabled={loading}
+    <SafeAreaView style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Dołącz</Text>
-        )}
-      </Pressable>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.title}>🔗 Dołącz do grupy</Text>
+          <Text style={styles.subtitle}>
+            Wpisz 8-znakowy kod zaproszenia, który otrzymałeś od znajomego:
+          </Text>
 
-      <Pressable style={styles.cancelButton} onPress={() => router.back()}>
-        <Text style={styles.cancelText}>Anuluj</Text>
-      </Pressable>
-    </View>
+          <TextInput
+            style={styles.input}
+            placeholder="np. X9K2PL8Q"
+            value={inviteCode}
+            onChangeText={setInviteCode}
+            autoCapitalize="characters"
+            maxLength={8}
+          />
+
+          <Pressable
+            style={({ pressed }) => [styles.joinButton, pressed && styles.buttonPressed]}
+            onPress={handleJoinGroup}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Dołącz</Text>
+            )}
+          </Pressable>
+
+          <Pressable style={styles.cancelButton} onPress={() => router.back()}>
+            <Text style={styles.cancelText}>Anuluj</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fff" },
+  flex: { flex: 1 },
   container: {
-    flex: 1,
     padding: 24,
-    justifyContent: "center",
+    paddingTop: 40,
     alignItems: "center",
-    backgroundColor: "#fff",
     gap: 16,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-  },
+  title: { fontSize: 24, fontWeight: "700" },
   subtitle: {
     fontSize: 14,
     color: "#666",
@@ -155,19 +162,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  cancelButton: {
-    padding: 12,
-  },
-  cancelText: {
-    color: "#888",
-    fontSize: 15,
-  },
+  buttonPressed: { opacity: 0.8 },
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  cancelButton: { padding: 12 },
+  cancelText: { color: "#888", fontSize: 15 },
 });

@@ -143,7 +143,6 @@ export function parseModeC_Keywords(input: unknown): AlgorithmResult {
 
         if (!matchedKeyword) continue;
 
-        // Strategia 1: Słowo kluczowe i kwota w tej samej linii
         if (matches.length > 0) {
             const rawAmt = matches[matches.length - 1];
             const parsedVal = normalizeAmount(sanitizeRawAmount(rawAmt));
@@ -172,7 +171,6 @@ export function parseModeC_Keywords(input: unknown): AlgorithmResult {
             continue;
         }
 
-        // Strategia 2: Słowo kluczowe w linii i, kwota w linii i+1
         if (i + 1 < lines.length) {
             const nextLine = lines[i + 1].trim();
             if (!nextLine) continue;

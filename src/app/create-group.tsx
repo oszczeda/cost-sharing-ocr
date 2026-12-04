@@ -2,14 +2,17 @@ import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 function generateInviteCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,12 +72,7 @@ export default function CreateGroupScreen() {
       Alert.alert(
         "Sukces! 🎉",
         `Grupa "${trimmedName}" została utworzona!\nKod zaproszenia: ${inviteCode}`,
-        [
-          {
-            text: "OK",
-            onPress: () => router.back(),
-          },
-        ]
+        [{ text: "OK", onPress: () => router.back() }]
       );
     } catch (err: any) {
       console.error("Błąd tworzenia grupy:", err);
@@ -85,51 +83,58 @@ export default function CreateGroupScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>🏠 Nowa grupa</Text>
-      <Text style={styles.subtitle}>
-        Wpisz nazwę grupy rozliczeniowej. Po utworzeniu otrzymasz kod zaproszenia dla znajomych.
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="np. Mieszkanie Mickiewicza albo Wyjazd Tatry"
-        value={groupName}
-        onChangeText={setGroupName}
-      />
-
-      <Pressable
-        style={({ pressed }) => [styles.createButton, pressed && styles.buttonPressed]}
-        onPress={handleCreateGroup}
-        disabled={loading}
+    <SafeAreaView style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Utwórz grupę</Text>
-        )}
-      </Pressable>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.title}>🏠 Nowa grupa</Text>
+          <Text style={styles.subtitle}>
+            Wpisz nazwę grupy rozliczeniowej. Po utworzeniu otrzymasz kod zaproszenia dla znajomych.
+          </Text>
 
-      <Pressable style={styles.cancelButton} onPress={() => router.back()}>
-        <Text style={styles.cancelText}>Anuluj</Text>
-      </Pressable>
-    </View>
+          <TextInput
+            style={styles.input}
+            placeholder="np. Mieszkanie Mickiewicza albo Wyjazd Tatry"
+            value={groupName}
+            onChangeText={setGroupName}
+          />
+
+          <Pressable
+            style={({ pressed }) => [styles.createButton, pressed && styles.buttonPressed]}
+            onPress={handleCreateGroup}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Utwórz grupę</Text>
+            )}
+          </Pressable>
+
+          <Pressable style={styles.cancelButton} onPress={() => router.back()}>
+            <Text style={styles.cancelText}>Anuluj</Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fff" },
+  flex: { flex: 1 },
   container: {
-    flex: 1,
     padding: 24,
-    justifyContent: "center",
+    paddingTop: 40,
     alignItems: "center",
-    backgroundColor: "#fff",
     gap: 16,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-  },
+  title: { fontSize: 24, fontWeight: "700" },
   subtitle: {
     fontSize: 14,
     color: "#666",
@@ -153,19 +158,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  cancelButton: {
-    padding: 12,
-  },
-  cancelText: {
-    color: "#888",
-    fontSize: 15,
-  },
+  buttonPressed: { opacity: 0.8 },
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  cancelButton: { padding: 12 },
+  cancelText: { color: "#888", fontSize: 15 },
 });

@@ -1,28 +1,39 @@
 import { uuid } from "expo";
-import { useSyncExternalStore } from "react";
+import { create } from "zustand";
 
-const emptyDraft = { amount: "", id: "" };
-let draft = emptyDraft;
-const listeners = new Set<() => void>();
+type ReceiptDraftState = {
+  amount: string;
+  id: string;
+  imageBase64: string;
+  setDraft: (amount: string, imageBase64?: string) => void;
+  clearDraft: (id: string) => void;
+};
 
-function subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
-}
-
-function getDraft() {
-    return draft;
-}
+export const useReceiptStore = create<ReceiptDraftState>((set, get) => ({
+  amount: "",
+  id: "",
+  imageBase64: "",
+  setDraft: (amount, imageBase64 = "") =>
+    set(
+      amount || imageBase64
+        ? { amount, id: uuid.v4(), imageBase64 }
+        : { amount: "", id: "", imageBase64: "" }
+    ),
+  clearDraft: (id) => {
+    if (get().id === id) {
+      set({ amount: "", id: "", imageBase64: "" });
+    }
+  },
+}));
 
 export function useReceiptDraft() {
-    return useSyncExternalStore(subscribe, getDraft, () => emptyDraft);
+  return useReceiptStore();
 }
 
-export function setReceiptAmount(amount: string) {
-    draft = amount ? { amount, id: uuid.v4() } : emptyDraft;
-    for (const listener of listeners) listener();
+export function setReceiptAmount(amount: string, imageBase64 = "") {
+  useReceiptStore.getState().setDraft(amount, imageBase64);
 }
 
 export function clearSavedReceipt(id: string) {
-    if (draft.id === id) setReceiptAmount("");
+  useReceiptStore.getState().clearDraft(id);
 }
